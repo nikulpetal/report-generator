@@ -11,6 +11,11 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import com.lowagie.text.Document;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfWriter;
+
 @Service
 public class ExportService {
 
@@ -83,6 +88,36 @@ public class ExportService {
     }
 
     // CSV mein comma ya quote ho to usse safe banata hai
+    // ---------- PDF ----------
+    public File exportToPdf(String fileName, String title, List<String> headers, List<List<String>> rows)
+            throws IOException {
+
+        File file = prepareFile(fileName + ".pdf");
+
+        Document document = new Document();
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            PdfWriter.getInstance(document, out);
+            document.open();
+            document.add(new Paragraph(title));
+            document.add(new Paragraph(" "));
+
+            PdfPTable table = new PdfPTable(headers.size());
+            table.setWidthPercentage(100);
+            for (String h : headers) {
+                table.addCell(h);
+            }
+            for (List<String> row : rows) {
+                for (String cell : row) {
+                    table.addCell(cell == null ? "" : cell);
+                }
+            }
+            document.add(table);
+            document.close();
+        } catch (Exception e) {
+            throw new IOException("PDF generation failed: " + e.getMessage(), e);
+        }
+        return file;
+    }
     private String escape(String value) {
         if (value == null) return "";
         String v = value.replace("\"", "\"\"");

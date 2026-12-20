@@ -78,6 +78,8 @@ public class ReportController {
             File file;
             if ("CSV".equalsIgnoreCase(format)) {
                 file = exportService.exportToCsv(fileName, headers, rows);
+            } else if ("PDF".equalsIgnoreCase(format)) {
+                file = exportService.exportToPdf(fileName, name, headers, rows);
             } else {
                 file = exportService.exportToExcel(fileName, headers, rows);
             }
