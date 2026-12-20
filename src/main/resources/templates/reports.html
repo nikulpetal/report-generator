@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reports</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f3f0fa; margin: 0; }
+        .top { background: #6d3fd1; color: #fff; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; }
+        .top a { color: #fff; margin-right: 15px; text-decoration: none; }
+        .top button { background: #fff; color: #6d3fd1; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
+        .content { padding: 25px; }
+        .card { background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow-x: auto; }
+        input, select { padding: 9px; margin-right: 8px; border: 1px solid #ccc; border-radius: 5px; }
+        .btn { background: #6d3fd1; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; cursor: pointer; }
+        .btn-red { background: #d32f2f; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
+        th { background: #ede7f9; color: #4a2a9b; }
+        .st-COMPLETED { color: #1b6e1b; font-weight: bold; }
+        .st-FAILED { color: #b00020; font-weight: bold; }
+        .st-GENERATING { color: #b36b00; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="top">
+    <div>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/reports}">Reports</a>
+    </div>
+    <form method="post" th:action="@{/logout}"><button type="submit">Logout</button></form>
+</div>
+
+<div class="content">
+    <div class="card">
+        <h3>Generate New Report (Users Data)</h3>
+        <form method="post" th:action="@{/reports/generate}">
+            <input type="text" name="name" placeholder="Report name" required>
+            <select name="format">
+                <option value="EXCEL">Excel</option>
+                <option value="CSV">CSV</option>
+            </select>
+            <button class="btn" type="submit">Generate</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>All Reports</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th><th>Name</th><th>Format</th><th>Status</th><th>Size (bytes)</th><th>Created</th><th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reports}">
+                <td th:text="${r.id}"></td>
+                <td th:text="${r.name}"></td>
+                <td th:text="${r.fileFormat}"></td>
+                <td th:text="${r.status}" th:class="'st-' + ${r.status}"></td>
+                <td th:text="${r.fileSize}"></td>
+                <td th:text="${#temporals.format(r.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+                <td>
+                    <a th:if="${r.status == 'COMPLETED'}" th:href="@{/reports/download/{id}(id=${r.id})}">Download</a>
+                    <form method="post" th:action="@{/reports/delete/{id}(id=${r.id})}" style="display:inline">
+                        <button class="btn btn-red" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reports)}"><td colspan="7">No reports yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
