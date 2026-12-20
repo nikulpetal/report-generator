@@ -32,6 +32,7 @@
 </div>
 
 <div class="content">
+    <p th:if="${msg}" th:text="${msg}" style="background:#e2f7e2;padding:8px;border-radius:5px"></p>
     <div class="card">
         <h3>Generate New Report (Users Data)</h3>
         <form method="post" th:action="@{/reports/generate}">
@@ -78,6 +79,10 @@
                 <td th:text="${#temporals.format(r.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
                 <td>
                     <a th:if="${r.status == 'COMPLETED'}" th:href="@{/reports/download/{id}(id=${r.id})}">Download</a>
+                    <form method="post" th:action="@{/reports/email/{id}(id=${r.id})}" style="display:inline" th:if="${r.status == 'COMPLETED'}">
+                        <input type="email" name="to" placeholder="email" required style="width:140px">
+                        <button class="btn" type="submit">Email</button>
+                    </form>
                     <form method="post" th:action="@{/reports/delete/{id}(id=${r.id})}" style="display:inline">
                         <button class="btn btn-red" type="submit">Delete</button>
                     </form>

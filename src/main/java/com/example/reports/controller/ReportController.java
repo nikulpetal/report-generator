@@ -4,6 +4,7 @@ import com.example.reports.entity.Report;
 import com.example.reports.entity.User;
 import com.example.reports.repository.ReportRepository;
 import com.example.reports.repository.UserRepository;
+import com.example.reports.service.EmailService;
 import com.example.reports.service.ExportService;
 import com.example.reports.service.ReportService;
 import org.springframework.core.io.FileSystemResource;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.File;
 import java.time.LocalDateTime;
@@ -31,15 +33,18 @@ public class ReportController {
     private final UserRepository userRepository;
     private final ReportService reportService;
     private final ExportService exportService;
+    private final EmailService emailService;
 
     public ReportController(ReportRepository reportRepository,
                             UserRepository userRepository,
                             ReportService reportService,
-                            ExportService exportService) {
+                            ExportService exportService,
+                            EmailService emailService) {
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.reportService = reportService;
         this.exportService = exportService;
+        this.emailService = emailService;
     }
 
     // Reports ki list + naya report banane ka form
@@ -49,7 +54,7 @@ public class ReportController {
         return "reports";
     }
 
-    // Report generate karna (abhi users table ka data)
+    // Report generate karna (users table ka data, columns aur role filter ke saath)
     @PostMapping("/reports/generate")
     public String generate(@RequestParam String name,
                            @RequestParam String format,
@@ -125,6 +130,24 @@ public class ReportController {
     @PostMapping("/reports/delete/{id}")
     public String delete(@PathVariable Long id) {
         reportService.deleteReport(id);
+        return "redirect:/reports";
+    }
+
+    // Report email karna
+    @PostMapping("/reports/email/{id}")
+    public String emailReport(@PathVariable Long id,
+                              @RequestParam String to,
+                              RedirectAttributes ra) {
+        Report report = reportService.getReportById(id);
+        try {
+            emailService.sendReport(to, "Report: " + report.getName(),
+                    "Please find the attached report.", new File(report.getFilePath()));
+            reportService.addLog(report, "SENT", "Emailed to " + to);
+            ra.addFlashAttribute("msg", "Email sent to " + to);
+        } catch (Exception e) {
+            reportService.addLog(report, "FAILED", "Email failed: " + e.getMessage());
+            ra.addFlashAttribute("msg", "Email failed: " + e.getMessage());
+        }
         return "redirect:/reports";
     }
 
