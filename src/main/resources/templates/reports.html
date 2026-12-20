@@ -35,12 +35,27 @@
     <div class="card">
         <h3>Generate New Report (Users Data)</h3>
         <form method="post" th:action="@{/reports/generate}">
-            <input type="text" name="name" placeholder="Report name" required>
-            <select name="format">
-                <option value="EXCEL">Excel</option>
-                <option value="CSV">CSV</option>
-                <option value="PDF">PDF</option>
-            </select>
+            <p><input type="text" name="name" placeholder="Report name" required>
+                <select name="format">
+                    <option value="EXCEL">Excel</option>
+                    <option value="CSV">CSV</option>
+                    <option value="PDF">PDF</option>
+                </select></p>
+            <p><b>Columns:</b>
+                <label><input type="checkbox" name="columns" value="ID" checked> ID</label>
+                <label><input type="checkbox" name="columns" value="Username" checked> Username</label>
+                <label><input type="checkbox" name="columns" value="Email" checked> Email</label>
+                <label><input type="checkbox" name="columns" value="First Name" checked> First Name</label>
+                <label><input type="checkbox" name="columns" value="Last Name" checked> Last Name</label>
+                <label><input type="checkbox" name="columns" value="Role" checked> Role</label>
+            </p>
+            <p><b>Filter by role:</b>
+                <select name="role">
+                    <option value="">All</option>
+                    <option value="USER">USER</option>
+                    <option value="ADMIN">ADMIN</option>
+                </select>
+            </p>
             <button class="btn" type="submit">Generate</button>
         </form>
     </div>

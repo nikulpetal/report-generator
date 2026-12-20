@@ -53,23 +53,40 @@ public class ReportController {
     @PostMapping("/reports/generate")
     public String generate(@RequestParam String name,
                            @RequestParam String format,
+                           @RequestParam(required = false) List<String> columns,
+                           @RequestParam(required = false) String role,
                            Authentication authentication) {
 
         User currentUser = userRepository.findByUsername(authentication.getName()).orElseThrow();
         Report report = reportService.createReport(name, "Users report", format, null, currentUser);
 
         try {
-            List<String> headers = List.of("ID", "Username", "Email", "First Name", "Last Name", "Role");
+            if (columns == null || columns.isEmpty()) {
+                columns = List.of("ID", "Username", "Email", "First Name", "Last Name", "Role");
+            }
+
+            List<User> users = userRepository.findAll();
+            if (role != null && !role.isBlank()) {
+                users = users.stream()
+                        .filter(u -> role.equalsIgnoreCase(u.getRole()))
+                        .toList();
+            }
+
             List<List<String>> rows = new ArrayList<>();
-            for (User u : userRepository.findAll()) {
-                rows.add(List.of(
-                        String.valueOf(u.getId()),
-                        nvl(u.getUsername()),
-                        nvl(u.getEmail()),
-                        nvl(u.getFirstName()),
-                        nvl(u.getLastName()),
-                        nvl(u.getRole())
-                ));
+            for (User u : users) {
+                List<String> row = new ArrayList<>();
+                for (String c : columns) {
+                    switch (c) {
+                        case "ID" -> row.add(String.valueOf(u.getId()));
+                        case "Username" -> row.add(nvl(u.getUsername()));
+                        case "Email" -> row.add(nvl(u.getEmail()));
+                        case "First Name" -> row.add(nvl(u.getFirstName()));
+                        case "Last Name" -> row.add(nvl(u.getLastName()));
+                        case "Role" -> row.add(nvl(u.getRole()));
+                        default -> row.add("");
+                    }
+                }
+                rows.add(row);
             }
 
             String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
@@ -77,11 +94,11 @@ public class ReportController {
 
             File file;
             if ("CSV".equalsIgnoreCase(format)) {
-                file = exportService.exportToCsv(fileName, headers, rows);
+                file = exportService.exportToCsv(fileName, columns, rows);
             } else if ("PDF".equalsIgnoreCase(format)) {
-                file = exportService.exportToPdf(fileName, name, headers, rows);
+                file = exportService.exportToPdf(fileName, name, columns, rows);
             } else {
-                file = exportService.exportToExcel(fileName, headers, rows);
+                file = exportService.exportToExcel(fileName, columns, rows);
             }
 
             reportService.markCompleted(report, file.getPath(), file.length());
