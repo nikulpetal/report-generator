@@ -73,6 +73,6 @@ public class ReportService {
     }
 
     public void deleteReport(Long id) {
-        reportRepository.deleteById(id);
+        reportRepository.findById(id).ifPresent(reportRepository::delete);
     }
 }

@@ -42,6 +42,9 @@ public class Report {
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL)
     private List<ReportSchedule> schedules;
 
+    @OneToMany(mappedBy = "report", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ReportLog> logs;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -80,4 +83,7 @@ public class Report {
 
     public List<ReportSchedule> getSchedules() { return schedules; }
     public void setSchedules(List<ReportSchedule> schedules) { this.schedules = schedules; }
+
+    public List<ReportLog> getLogs() { return logs; }
+    public void setLogs(List<ReportLog> logs) { this.logs = logs; }
 }
