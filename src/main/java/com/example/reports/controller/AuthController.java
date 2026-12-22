@@ -63,8 +63,4 @@ public class AuthController {
         return "redirect:/login?registered";
     }
 
-    @GetMapping("/dashboard")
-    public String dashboard() {
-        return "dashboard";
-    }
 }

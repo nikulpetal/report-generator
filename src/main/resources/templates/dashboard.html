@@ -4,21 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         body { font-family: Arial, sans-serif; background: #f3f0fa; margin: 0; }
         .top { background: #6d3fd1; color: #fff; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; }
-        .top form button { background: #fff; color: #6d3fd1; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
+        .top a { color: #fff; margin-right: 15px; text-decoration: none; }
+        .top button { background: #fff; color: #6d3fd1; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
         .content { padding: 25px; }
+        .stats { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .stat { background: #fff; padding: 18px; border-radius: 10px; min-width: 150px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        .stat h2 { margin: 0; color: #6d3fd1; }
+        .charts { display: flex; gap: 20px; flex-wrap: wrap; }
+        .chart { background: #fff; padding: 20px; border-radius: 10px; width: 320px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
     </style>
 </head>
 <body>
 <div class="top">
-    <h3>Report Generation &amp; Analytics</h3>
+    <div>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/reports}">Reports</a>
+    </div>
     <form method="post" th:action="@{/logout}"><button type="submit">Logout</button></form>
 </div>
 <div class="content">
     <h2>Welcome, <span th:text="${#authentication.name}">user</span>!</h2>
-    <p><a th:href="@{/reports}">Go to Reports</a></p>
+
+    <div class="stats">
+        <div class="stat"><h2 th:text="${totalReports}">0</h2>Total Reports</div>
+        <div class="stat"><h2 th:text="${totalUsers}">0</h2>Users</div>
+        <div class="stat"><h2 th:text="${totalSchedules}">0</h2>Schedules</div>
+    </div>
+
+    <div class="charts">
+        <div class="chart"><h4>Reports by Status</h4><canvas id="statusChart"></canvas></div>
+        <div class="chart"><h4>Reports by Format</h4><canvas id="formatChart"></canvas></div>
+    </div>
 </div>
+
+<script th:inline="javascript">
+    const completed = /*[[${completed}]]*/ 0;
+    const failed = /*[[${failed}]]*/ 0;
+    const excel = /*[[${excel}]]*/ 0;
+    const csv = /*[[${csv}]]*/ 0;
+    const pdf = /*[[${pdf}]]*/ 0;
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: { labels: ['Completed', 'Failed'],
+            datasets: [{ data: [completed, failed], backgroundColor: ['#4caf50', '#e53935'] }] }
+    });
+    new Chart(document.getElementById('formatChart'), {
+        type: 'bar',
+        data: { labels: ['Excel', 'CSV', 'PDF'],
+            datasets: [{ label: 'Reports', data: [excel, csv, pdf], backgroundColor: '#6d3fd1' }] },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+</script>
 </body>
 </html>
