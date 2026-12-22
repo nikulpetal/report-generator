@@ -83,6 +83,11 @@
                         <input type="email" name="to" placeholder="email" required style="width:140px">
                         <button class="btn" type="submit">Email</button>
                     </form>
+                    <form method="post" th:action="@{/reports/schedule/{id}(id=${r.id})}" style="display:inline" th:if="${r.status == 'COMPLETED'}">
+                        <select name="frequency"><option>DAILY</option><option>WEEKLY</option><option>MONTHLY</option></select>
+                        <input type="email" name="recipients" placeholder="email" required style="width:120px">
+                        <button class="btn" type="submit">Schedule</button>
+                    </form>
                     <form method="post" th:action="@{/reports/delete/{id}(id=${r.id})}" style="display:inline">
                         <button class="btn btn-red" type="submit">Delete</button>
                     </form>
